@@ -160,7 +160,7 @@ a{ color:inherit; text-decoration:none; }
 @media (max-width:359px){ .pc-sec{ display:none; } }
 body.has-promo .nav{ top:var(--promo-h); }
 body.has-promo .mobile-menu{ inset:calc(76px + var(--promo-h)) 0 auto 0; }
-body.has-promo .hero{ padding-top:calc(150px + var(--promo-h)); }
+body.has-promo .hero{ --hero-offset:calc(76px + var(--promo-h)); }
 body.has-promo .svc-hero{ padding-top:calc(clamp(130px,12vw,180px) + var(--promo-h)); }
 body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h)); }
 /* Barra oculta (cerrada hace menos de 24 h o evento terminado): la clase va en <html> y la pone
@@ -200,7 +200,12 @@ body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h
 .mobile-menu .btn{ margin-top:16px; justify-content:center; }
 
 /* ============ HERO — the "foco" stage ============ */
-.hero{ position:relative; background:var(--ink); color:#fff; padding:150px 0 120px; overflow:hidden; isolation:isolate; }
+/* El hero entra entero en la primera pantalla en cualquier medida: alto = pantalla visible (svh),
+   tipografía, márgenes y foto se achican con el alto disponible. --hero-offset = nav (+ promo si está). */
+.hero{ --hero-offset:76px; position:relative; background:var(--ink); color:#fff; overflow:hidden; isolation:isolate;
+  min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+  padding:calc(var(--hero-offset) + clamp(12px,3.5svh,44px)) 0 clamp(20px,4.5svh,56px); }
+.hero > .hero-inner{ width:100%; }
 /* dotted constellation revealed by light */
 .hero-dots{ position:absolute; inset:0; z-index:0; pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.10) 1.3px, transparent 1.4px);
@@ -214,27 +219,28 @@ body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h
 .hero-glow.v{ background:rgba(119,100,169,.34); top:-180px; right:-140px; }
 .hero-glow.p{ background:rgba(69,49,95,.5); bottom:-220px; left:-180px; }
 
-.hero-inner{ position:relative; z-index:3; display:grid; grid-template-columns:1.12fr .88fr; gap:56px; align-items:center; }
-.hero-copy h1{ font-family:var(--serif); font-weight:700; font-size:clamp(44px,6.6vw,84px); line-height:1.02; letter-spacing:-0.028em; margin:22px 0 0; text-wrap:balance; }
+.hero-inner{ position:relative; z-index:3; display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(36px,4vw,56px); align-items:center; }
+.hero-copy h1{ font-family:var(--serif); font-weight:700; font-size:clamp(30px,min(4.8vw,8svh),80px); line-height:1.02; letter-spacing:-0.028em; margin:clamp(10px,2.2svh,22px) 0 0; text-wrap:balance; }
 .hero-copy h1 .hl{ color:var(--violet-lt); }
 .hero-copy h1 .hl svg path{ stroke:var(--violet-lt); }
-.hero-lead{ font-size:clamp(17px,1.5vw,19.5px); color:rgba(255,255,255,.72); max-width:540px; margin:26px 0 0; line-height:1.6; text-wrap:pretty; }
-.hero-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:36px; }
-.hero-meta{ display:flex; align-items:center; gap:14px; margin-top:30px; color:rgba(255,255,255,.55); font-size:13.5px; }
+.hero-lead{ font-size:clamp(15px,min(1.5vw,2.3svh),19.5px); color:rgba(255,255,255,.72); max-width:540px; margin:clamp(18px,3svh,26px) 0 0; line-height:1.55; text-wrap:pretty; }
+.hero-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:clamp(16px,3.6svh,36px); }
+.hero-meta{ display:flex; align-items:center; gap:14px; margin-top:clamp(12px,3svh,30px); color:rgba(255,255,255,.55); font-size:13.5px; }
 .hero-meta .ava{ display:flex; }
 .hero-meta .ava i{ width:34px; height:34px; border-radius:50%; border:2px solid var(--ink); margin-left:-11px;
   background:linear-gradient(135deg,var(--violet),var(--plum)); display:block; }
 .hero-meta .ava i:first-child{ margin-left:0; }
 
 /* hero photo composition (layered, overlapping = brand "superposición") */
-.hero-art{ position:relative; z-index:3; aspect-ratio:4/5; }
+/* Foto apaisada (grupo completo): 3/2. El ancho también se ata al alto disponible → ancho = alto × 1.5 (los 60px son el foco y el bloque que asoman) */
+.hero-art{ position:relative; z-index:3; aspect-ratio:3/2; justify-self:center; width:min(100%, calc((100svh - var(--hero-offset) - clamp(12px,3.5svh,44px) - clamp(20px,4.5svh,56px) - 60px) * 1.5)); }
 .hero-art .block{ position:absolute; inset:18px -14px -18px 22px; background:var(--violet); border-radius:24px; transform:rotate(3deg); }
 .hero-art .photo{ position:absolute; inset:0; border-radius:24px; overflow:hidden; border:1px solid rgba(255,255,255,.12);
   background:#1a1932; box-shadow:var(--shadow-lg); }
-.hero-art .photo img{ width:100%; height:100%; object-fit:cover; object-position:top center; display:block; }
+.hero-art .photo img{ width:100%; height:100%; object-fit:cover; object-position:center 40%; display:block; }
 @keyframes ken-burns{ 0%{ transform:scale(1); } 100%{ transform:scale(1.08); } }
 @media (prefers-reduced-motion: no-preference){ .hero-art .photo img{ animation:ken-burns 14s ease-in-out infinite alternate; } }
-.hero-art .badge{ position:absolute; left:-26px; bottom:48px; z-index:4; background:#fff; color:var(--ink);
+.hero-art .badge{ position:absolute; left:-34px; bottom:-30px; z-index:4; background:#fff; color:var(--ink);
   border-radius:16px; padding:16px 20px; box-shadow:var(--shadow-md); transform:rotate(-4deg); }
 .hero-art .badge .n{ font-family:var(--display); font-weight:800; font-size:36px; line-height:1; letter-spacing:-0.02em; color:var(--violet); }
 .hero-art .badge .t{ font-size:12px; font-weight:600; color:var(--gray-d); margin-top:3px; }
@@ -410,8 +416,17 @@ body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h
 
 /* ============ RESPONSIVE ============ */
 @media (max-width:1000px){
-  .hero-inner{ grid-template-columns:1fr; gap:48px; }
-  .hero-art{ max-width:420px; margin-inline:auto; width:100%; }
+  /* Apilado: texto arriba y la foto ocupa el alto que sobra (apaisada), así entra todo en la pantalla */
+  .hero-inner{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:clamp(18px,3.2svh,40px); }
+  /* nunca más alta que 3/2 del ancho, para no recortar a los de los costados */
+  .hero-art{ flex:1 1 0; aspect-ratio:auto; width:100%; max-width:640px; min-height:clamp(140px,24svh,520px); max-height:calc(min(100vw - 2 * var(--pad), 640px) / 1.5); margin-inline:auto; }
+  .hero-art .photo img{ object-position:center 30%; }
+  .hero-copy h1{ font-size:clamp(30px,min(8.4vw,5.4svh),60px); }
+  /* el sello tapaba gente en la foto apaisada; el +90% se repite abajo en la sección de números */
+  .hero-art .badge{ display:none; }
+  .hero-art .foco-chip{ top:-18px; left:-10px; width:56px; height:56px; }
+  .hero-art .foco-chip img{ height:34px; }
+  .hero-art .star.s1{ top:-14px; right:-4px; width:38px; height:38px; }
   .svc-grid{ grid-template-columns:repeat(2,1fr); }
   .steps{ grid-template-columns:repeat(2,1fr); gap:34px 20px; }
   .stats-inner{ grid-template-columns:1fr; }
@@ -422,6 +437,19 @@ body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h
   .ph-img.big{ grid-row:span 1; grid-column:span 2; }
   .ph-img.wide{ grid-column:span 1; }
 }
+/* Escritorio angosto (dos columnas con poco ancho): el título baja un poco para no pasarse de alto */
+@media (min-width:1001px) and (max-width:1180px){ .hero-copy h1{ font-size:clamp(30px,min(5.4vw,7.4svh),84px); } }
+/* Pantallas bajas apiladas (iPhone SE y similares): la frase "+70 empresas" se repite más abajo en Clientes */
+@media (max-width:1000px) and (max-height:720px){ .hero-meta{ display:none; } .hero-lead{ line-height:1.45; } }
+/* Con la barra de promo visible el celular pierde ~85px: se va la frase de empresas y la foto puede quedar más baja */
+@media (max-width:680px){
+  :root:not(.promo-closed) body.has-promo .hero-meta{ display:none; }
+  :root:not(.promo-closed) body.has-promo .hero-art{ min-height:clamp(90px,15svh,520px); }
+}
+@media (max-width:680px) and (max-height:720px){
+  :root:not(.promo-closed) body.has-promo .hero-copy .kicker{ display:none; }
+  :root:not(.promo-closed) body.has-promo .hero-copy h1{ margin-top:0; }
+}
 /* Los 4 links + el CTA no entran en una línea por debajo de ~940px: pasan al menú */
 @media (max-width:960px){
   .nav-links{ display:none; }
@@ -430,7 +458,6 @@ body.has-promo .pym-hero{ padding-top:calc(clamp(96px,9vw,128px) + var(--promo-h
 @media (max-width:680px){
   .nav-cta .btn{ display:none; }
   .stat{ padding:36px var(--pad); gap:18px; min-height:0; }
-  .hero{ padding-top:120px; }
   .svc-grid{ grid-template-columns:1fr; }
   .steps{ grid-template-columns:1fr; gap:30px; }
   .step .arrow{ display:none; }

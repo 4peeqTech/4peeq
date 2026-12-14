@@ -8,7 +8,7 @@ const LONG_MAX = 1600;
 const QUALITY = 80;
 
 const FILES = [
-  'IMG-20260227-WA0045.jpg',   // hero
+  'hero-pymeton-ia-2026.jpg',  // hero
   'IMG-20250606-WA0027.jpg',   // grilla grande
   '156-DSC00745.jpg',          // grilla chica 1
   'IMG-20260523-WA0039.jpg',   // grilla chica 2
